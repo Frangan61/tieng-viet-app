@@ -84,6 +84,18 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 .wchip{padding:5px 10px;border-radius:10px;font-size:13px;font-weight:600}
 .wchip.ok{background:#dcfce7;color:#166534}
 .wchip.miss{background:#fee2e2;color:#991b1b;text-decoration:line-through}
+.feedback{text-align:center;font-size:14px;font-weight:600;margin-top:8px}
+.opt{background:#fff;border:2px solid #f3f4f6;border-radius:18px;padding:16px 10px;font-size:16px;font-weight:700;color:#1f2937;cursor:pointer;text-align:center}
+.opt.correct{background:#dcfce7;border-color:#16a34a}
+.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.opt-emoji{font-size:40px}
+.opt-digit{font-size:34px;font-weight:800;color:#dc2626}
+.swatch-s{width:44px;height:44px;border-radius:50%;margin:0 auto}
+.opt-word{font-size:15px}
+.qprompt{text-align:center;font-size:15px;font-weight:600;color:#374151;margin:4px 0 12px}
+.stars-big{font-size:40px;text-align:center;margin:6px 0}
+.star-on{color:#f59e0b}
+.star-off{color:#e5e7eb}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #f3e8d8;display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:10}
 .nav button{flex:1;background:none;border:none;font-size:11px;color:#9ca3af;display:flex;flex-direction:column;gap:2px;align-items:center;padding:6px 0;font-weight:600;cursor:pointer}
 .nav button.active{color:#dc2626}
@@ -94,10 +106,659 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 </head>
 <body>
 <div id="app"></div>
-<noscript>Ung dung can JavaScript de hoat dong.</noscript>
+<noscript>Ứng dụng cần JavaScript để hoạt động.</noscript>
 <script>
 "use strict";
+
+/* ================= VERSION =================
+  Pour publier une mise a jour : augmenter ce numero,
+  puis pousser le nouveau index.html sur GitHub.
+============================================= */
 const APP_VERSION = "1.0.0";
+
+/* ================= DONNEES =================
+  Contenu 100% original en vietnamien (immersion, aucune traduction).
+  Structure pedagogique inspiree du Starter de Family & Friends 1.
+  Pour ajouter du contenu : modifier uniquement les listes ci-dessous.
+============================================= */
+const GREETINGS = [
+  { vi: "Xin chào",          emoji: "👋" },
+  { vi: "Chào buổi sáng",    emoji: "☀️" },
+  { vi: "Tạm biệt",          emoji: "🌙" },
+  { vi: "Cảm ơn",            emoji: "🙏" },
+  { vi: "Bạn khỏe không?",   emoji: "😊" },
+  { vi: "Mình khỏe, cảm ơn", emoji: "😄" }
+];
+const NUMBERS = [
+  { n: 1, vi: "một" },  { n: 2, vi: "hai" },  { n: 3, vi: "ba" },
+  { n: 4, vi: "bốn" },  { n: 5, vi: "năm" },  { n: 6, vi: "sáu" },
+  { n: 7, vi: "bảy" },  { n: 8, vi: "tám" },  { n: 9, vi: "chín" },
+  { n: 10, vi: "mười" }
+];
+const COLORS = [
+  { vi: "màu đỏ",         hex: "#dc2626" },
+  { vi: "màu vàng",       hex: "#eab308" },
+  { vi: "màu xanh lá",    hex: "#16a34a" },
+  { vi: "màu xanh dương", hex: "#2563eb" },
+  { vi: "màu hồng",       hex: "#ec4899" },
+  { vi: "màu tím",        hex: "#7c3aed" },
+  { vi: "màu cam",        hex: "#ea580c" }
+];
+const TONES = [
+  { name: "Thanh ngang", ex: "ma", desc: "Giọng cao, đều, không lên không xuống.", path: "M12 16 H88", color: "#0ea5e9" },
+  { name: "Thanh huyền", ex: "mà", desc: "Bắt đầu cao rồi hạ xuống từ từ.", path: "M12 10 Q50 14 88 30", color: "#16a34a" },
+  { name: "Thanh sắc",   ex: "má", desc: "Dứt khoát, vút lên cao.", path: "M12 30 Q50 18 88 6", color: "#dc2626" },
+  { name: "Thanh hỏi",   ex: "mả", desc: "Hạ xuống rồi hơi cong lên nhẹ.", path: "M12 12 C30 32 55 32 72 24 S84 12 88 9", color: "#ea580c" },
+  { name: "Thanh ngã",   ex: "mã", desc: "Ngắt nhẹ ở cổ họng rồi vút lên.", path: "M12 26 L40 18 M52 15 L88 6", color: "#7c3aed" },
+  { name: "Thanh nặng",  ex: "mạ", desc: "Thấp, ngắn, dứt xuống.", path: "M12 12 Q30 22 44 30", color: "#0f766e" }
+];
+const DIALOGUES = [
+  { title: "Chào hỏi", lines: [
+    { who: "A", vi: "Chào buổi sáng!" },
+    { who: "B", vi: "Chào bạn! Bạn khỏe không?" },
+    { who: "A", vi: "Mình khỏe, cảm ơn. Còn bạn?" },
+    { who: "B", vi: "Mình cũng khỏe. Cảm ơn nhé!" }
+  ]},
+  { title: "Tên", lines: [
+    { who: "A", vi: "Xin chào! Mình là Minh." },
+    { who: "B", vi: "Chào Minh! Mình là Lan." },
+    { who: "A", vi: "Bạn bao nhiêu tuổi?" },
+    { who: "B", vi: "Mình mười tuổi." },
+    { who: "A", vi: "Rất vui được gặp bạn!" }
+  ]}
+];
+const SPEAK_PHRASES = [
+  { vi: "Xin chào",          emoji: "👋" },
+  { vi: "Cảm ơn",            emoji: "🙏" },
+  { vi: "Tạm biệt",          emoji: "🌙" },
+  { vi: "Chào buổi sáng",    emoji: "☀️" },
+  { vi: "Bạn khỏe không?",   emoji: "😊" },
+  { vi: "Mình khỏe, cảm ơn", emoji: "😄" },
+  { vi: "Tôi là An",         emoji: "🙋" },
+  { vi: "một hai ba",        emoji: "🔢" }
+];
+const FLASH = {
+  greet:   { title: "Lời chào",  icon: "👋", items: GREETINGS },
+  numbers: { title: "Số 1 – 10", icon: "🔢", items: NUMBERS },
+  colors:  { title: "Màu sắc",   icon: "🌈", items: COLORS }
+};
+const LESSONS = [
+  { id: "greet",   icon: "👋",  title: "Lời chào",       desc: "Xin chào • Cảm ơn • Tạm biệt" },
+  { id: "dialog",  icon: "🗣️", title: "Hội thoại",      desc: "Nghe rồi nói theo" },
+  { id: "numbers", icon: "🔢",  title: "Số 1 – 10",      desc: "một, hai, ba..." },
+  { id: "colors",  icon: "🌈",  title: "Màu sắc",        desc: "Bảy màu cầu vồng" },
+  { id: "tones",   icon: "🎵",  title: "Sáu thanh điệu", desc: "Ngữ âm tiếng Việt" },
+  { id: "speak",   icon: "🎤",  title: "Nói với AI",     desc: "Luyện nói, được sửa lỗi" },
+  { id: "quiz",    icon: "🏁",  title: "Kiểm tra",       desc: "Tổng kết bài Starter" }
+];
+
+/* ================= OUTILS ================= */
+function esc(s) {
+  return (s || "").replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function normViet(s) {
+  return (s || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").replace(/ơ/g, "o").replace(/ư/g, "u")
+    .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function scorePhrase(target, said) {
+  const tw = normViet(target).split(" ").filter(Boolean);
+  const sw = normViet(said).split(" ").filter(Boolean);
+  const words = tw.map(function (w) { return { w: w, ok: sw.indexOf(w) >= 0 }; });
+  const score = tw.length ? Math.round(100 * words.filter(function (x) { return x.ok; }).length / tw.length) : 0;
+  return { score: score, words: words };
+}
+function starsFor(p) { return p >= 90 ? 3 : p >= 70 ? 2 : p >= 50 ? 1 : 0; }
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pickOther(arr, item) {
+  const others = arr.filter(function (x) { return x.vi !== item.vi; });
+  return others[Math.floor(Math.random() * others.length)];
+}
+function feedbackMsg(score) {
+  if (score >= 90) return "Tuyệt vời! Bạn nói đúng tất cả! 🎉";
+  if (score >= 70) return "Rất tốt! Cố thêm chút nữa nhé! 💪";
+  if (score >= 50) return "Khá ổn! Nghe lại rồi nói theo nhé.";
+  return "Chưa rõ lắm. Nghe mẫu rồi thử lại nhé! 🌱";
+}
+function starsHTML(n) {
+  let s = "";
+  for (let i = 0; i < 3; i++) s += '<span class="' + (i < n ? "star-on" : "star-off") + '">★</span>';
+  return s;
+}
+function ringSVG(pct, size, color) {
+  size = size || 84; color = color || "#ffffff";
+  const stroke = 8, r = (size - stroke) / 2, c = 2 * Math.PI * r;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="transform:rotate(-90deg)">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="rgba(255,255,255,.3)" stroke-width="' + stroke + '" fill="none"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="' + color + '" stroke-width="' + stroke + '" fill="none" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - pct / 100)) + '"/>' +
+    '</svg>';
+}
+function ringDark(pct, size) {
+  size = size || 84;
+  const stroke = 8, r = (size - stroke) / 2, c = 2 * Math.PI * r;
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="transform:rotate(-90deg)">' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="#fecaca" stroke-width="' + stroke + '" fill="none"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="#dc2626" stroke-width="' + stroke + '" fill="none" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - pct / 100)) + '"/>' +
+    '</svg>';
+}
+
+/* ================= PROGRESSION ================= */
+const STORE_KEY = "tiengviet-progress";
+function loadProgress() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
+function saveProgress() { try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) {} }
+function complete(id, stars) {
+  progress[id] = Math.max(progress[id] || 0, stars);
+  saveProgress();
+}
+function totalStars() { return LESSONS.reduce(function (s, l) { return s + (progress[l.id] || 0); }, 0); }
+
+/* ================= VOIX ================= */
+let voices = [], hasViet = true;
+function refreshVoices() {
+  if (!("speechSynthesis" in window)) { hasViet = false; return; }
+  voices = window.speechSynthesis.getVoices();
+  hasViet = voices.some(function (v) { return v.lang && /^vi/i.test(v.lang); });
+}
+if ("speechSynthesis" in window) {
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+function speak(text, rate) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "vi-VN"; u.rate = rate || 0.95;
+  const v = voices.find(function (v) { return v.lang && /^vi/i.test(v.lang); });
+  if (v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+
+/* ================= MICRO ================= */
+const SRC = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let recRef = null, micCb = null, micErrCb = null, listening = false;
+function micStart(target, onRes, onErr) {
+  if (!SRC) { if (onErr) onErr("nosr"); return; }
+  try { recRef = new SRC(); } catch (e) { if (onErr) onErr("nosr"); return; }
+  const r = recRef;
+  r.lang = "vi-VN"; r.interimResults = false; r.maxAlternatives = 3;
+  micCb = onRes; micErrCb = onErr;
+  r.onresult = function (e) {
+    let best = null;
+    for (let k = 0; k < e.results[0].length; k++) {
+      const said = e.results[0][k].transcript;
+      const res = scorePhrase(target, said);
+      if (!best || res.score > best.score) best = Object.assign({}, res, { said: said });
+    }
+    if (micCb) micCb(best);
+  };
+  r.onerror = function (ev) { if (micErrCb) micErrCb(ev.error || "err"); };
+  r.onend = function () { listening = false; render(); };
+  listening = true; render();
+  try { r.start(); } catch (e) {}
+}
+
+/* ================= ETAT ================= */
+let progress = loadProgress();
+let view = { name: "home" };
+let flash = null;                        // {id, idx}
+let dialog = null;                       // {d, mode, r, results, playIdx}
+let tonesS = { sel: -1, practice: null }; // practice: {q, score, cur, answered}
+let speakS = null;                       // {idx, best, feedback}
+let quiz = null;                         // {qs, idx, score, chosen, done}
+let lastAuto = "";
+let allTimers = [];
+
+/* ================= RENDU ================= */
+const app = document.getElementById("app");
+
+function render() {
+  allTimers.forEach(clearTimeout); allTimers = [];
+  let html = "";
+  if (view.name === "home") html = renderHome();
+  else if (view.name === "flash") html = renderFlash();
+  else if (view.name === "dialog") html = renderDialog();
+  else if (view.name === "tones") html = renderTones();
+  else if (view.name === "speak") html = renderSpeak();
+  else if (view.name === "quiz") html = renderQuiz();
+  else if (view.name === "progress") html = renderProgress();
+  app.innerHTML = html + renderNav();
+  window.scrollTo(0, 0);
+  postRender();
+}
+
+function postRender() {
+  if (view.name === "flash") {
+    const it = FLASH[flash.id].items[flash.idx];
+    autoSpeak("flash-" + flash.id + "-" + flash.idx, it.vi);
+  } else if (view.name === "quiz" && quiz && !quiz.done) {
+    const q = quiz.qs[quiz.idx];
+    if (q && q.audio) autoSpeak("quiz-" + quiz.idx, q.audio);
+  } else if (view.name === "tones" && tonesS.practice && tonesS.practice.answered === null && tonesS.practice.q < 6) {
+    autoSpeak("tpractice-" + tonesS.practice.q, TONES[tonesS.practice.cur].ex, 0.8);
+  }
+}
+function autoSpeak(key, text, rate) {
+  if (lastAuto === key) return;
+  lastAuto = key;
+  setTimeout(function () { speak(text, rate); }, 250);
+}
+
+/* ---------- Accueil ---------- */
+function renderHome() {
+  const total = totalStars(), pct = Math.round(100 * total / (LESSONS.length * 3));
+  let banner = "";
+  if (!hasViet) banner = '<div class="banner">🔊 Thiết bị chưa có giọng đọc tiếng Việt. Vào Cài đặt → Ngôn ngữ và nhập → Đầu ra chuyển văn bản thành lời nói để thêm tiếng Việt.</div>';
+  let next = null;
+  for (const l of LESSONS) { if ((progress[l.id] || 0) < 3) { next = l; break; } }
+  let list = "";
+  LESSONS.forEach(function (l) {
+    const st = progress[l.id] || 0;
+    list += '<button class="lesson" onclick="openLesson(\'' + l.id + '\')">' +
+      '<div class="lesson-icon">' + l.icon + '</div>' +
+      '<div class="lesson-info"><b>' + l.title + '</b><span>' + l.desc + '</span></div>' +
+      '<div class="stars">' + starsHTML(st) + '</div><div class="chev">›</div></button>';
+  });
+  return '<div class="hero">' +
+    '<h1>Tiếng Việt của tôi</h1><p>Bài Starter: Xin chào! • v' + APP_VERSION + '</p>' +
+    '<div class="hero-row">' + ringSVG(pct) +
+    '<div class="hero-meta"><b>' + total + ' / ' + (LESSONS.length * 3) + '</b> ⭐ hoàn thành<br>Bạn đã học ' + pct + '% bài Starter</div>' +
+    '</div>' +
+    (next
+      ? '<button class="continue-btn" onclick="openLesson(\'' + next.id + '\')">Tiếp tục: ' + next.icon + ' ' + next.title + '</button>'
+      : '<button class="continue-btn" onclick="view={name:\'progress\'};render();">Đã hoàn thành Starter! Xem tiến độ 🎉</button>') +
+    '</div>' + banner + list +
+    '<div class="footer-note">APP v' + APP_VERSION + ' • Tiến độ được lưu trên máy này</div>';
+}
+
+/* ---------- Flashcards ---------- */
+function renderFlash() {
+  const cfg = FLASH[flash.id], it = cfg.items[flash.idx], last = flash.idx === cfg.items.length - 1;
+  let visual = "";
+  if (it.emoji) visual = '<div class="emoji-big" onclick="speakCur()">' + it.emoji + '</div>';
+  else if (it.hex) visual = '<div class="swatch" style="background:' + it.hex + '" onclick="speakCur()"></div>';
+  else visual = '<div class="digit" onclick="speakCur()">' + it.n + '</div><div class="dotsrow">' + "●".repeat(Math.min(it.n, 10)) + '</div>';
+  let dots = "";
+  cfg.items.forEach(function (_, i) { dots += '<span class="' + (i === flash.idx ? "on" : "") + '"></span>'; });
+  return topbar(cfg.icon + " " + cfg.title) +
+    '<div class="stage">' + visual +
+    '<div class="word">' + esc(it.vi) + '</div>' +
+    '<div class="soundrow"><button class="soundbtn" onclick="speakCur()">🔊 Nghe</button><button class="soundbtn" onclick="speakCurSlow()">🐢 Chậm</button></div>' +
+    '<div class="dots-nav">' + dots + '</div>' +
+    '</div>' +
+    '<div class="navrow"><button class="btn-ghost" onclick="flashNav(-1)">‹ Trước</button>' +
+    (last ? '<button class="btn-done" onclick="flashDone()">Hoàn thành ✓</button>' : '<button class="btn-main" onclick="flashNav(1)">Tiếp ›</button>') + '</div>';
+}
+function speakCur() { speak(FLASH[flash.id].items[flash.idx].vi); }
+function speakCurSlow() { speak(FLASH[flash.id].items[flash.idx].vi, 0.6); }
+function flashNav(d) {
+  const len = FLASH[flash.id].items.length;
+  flash.idx = Math.max(0, Math.min(len - 1, flash.idx + d));
+  lastAuto = ""; render();
+}
+function flashDone() { complete(flash.id, 3); view = { name: "home" }; render(); }
+
+/* ---------- Hội thoại ---------- */
+function renderDialog() {
+  const d = DIALOGUES[dialog.d];
+  let tabs = "";
+  DIALOGUES.forEach(function (x, i) {
+    tabs += '<button class="tab ' + (i === dialog.d ? "active" : "") + '" onclick="dialogTab(' + i + ')">' + x.title + '</button>';
+  });
+  let body = "";
+  if (dialog.mode === "listen") {
+    d.lines.forEach(function (l, i) {
+      body += '<div class="bubble ' + l.who.toLowerCase() + (dialog.playIdx === i ? " playing" : "") + '" onclick="playLine(' + i + ')"><span class="who">' + l.who + '</span>' + esc(l.vi) + '</div>';
+    });
+    body += '<div class="navrow" style="margin-top:12px">' +
+      '<button class="btn-ghost" onclick="playAllDialog()">▶ Nghe tất cả</button>' +
+      '<button class="btn-main" onclick="dialogMode(\'repeat\')">🎤 Nói theo</button></div>';
+  } else {
+    const l = d.lines[dialog.r], res = dialog.results[dialog.r];
+    body += '<div class="mode-note">Câu ' + (dialog.r + 1) + ' / ' + d.lines.length + ' • Nghe rồi nói lại theo</div>';
+    body += '<div class="stage"><div class="word">' + esc(l.vi) + '</div>' +
+      '<div class="soundrow"><button class="soundbtn" onclick="playLine(' + dialog.r + ')">🔊 Nghe</button><button class="soundbtn" onclick="playLineSlow(' + dialog.r + ')">🐢 Chậm</button></div></div>';
+    if (SRC) {
+      body += '<div class="mic-wrap"><button class="mic ' + (listening ? "listening" : "") + '" onclick="dialogMic()">🎤</button>' +
+        '<div class="status">' + (listening ? "Đang nghe… hãy nói!" : "Bấm micro rồi nói câu trên") + '</div></div>';
+      if (res) body += resultHTML(res);
+    } else {
+      body += '<div class="banner">Micro không khả dụng trên trình duyệt này. Hãy nghe rồi tự nói to lên nhé!</div>';
+    }
+    body += '<div class="navrow" style="margin-top:12px">' +
+      (dialog.r > 0 ? '<button class="btn-ghost" onclick="dialogNav(-1)">‹ Trước</button>' : '') +
+      (dialog.r < d.lines.length - 1 ? '<button class="btn-main" onclick="dialogNav(1)">Tiếp ›</button>' : '<button class="btn-done" onclick="dialogDone()">Hoàn thành ✓</button>') +
+      '</div>';
+  }
+  return topbar("🗣️ Hội thoại") + '<div class="tabs">' + tabs + '</div>' + body;
+}
+function dialogTab(i) { dialog.d = i; dialog.mode = "listen"; dialog.playIdx = -1; render(); }
+function dialogMode(m) { dialog.mode = m; dialog.r = 0; dialog.results = {}; render(); }
+function playLine(i) { dialog.playIdx = i; speak(DIALOGUES[dialog.d].lines[i].vi); render(); }
+function playLineSlow(i) { dialog.playIdx = i; speak(DIALOGUES[dialog.d].lines[i].vi, 0.6); render(); }
+function playAllDialog() {
+  const d = DIALOGUES[dialog.d];
+  d.lines.forEach(function (l, i) {
+    allTimers.push(setTimeout(function () { dialog.playIdx = i; speak(l.vi); render(); }, i * 2800));
+  });
+  allTimers.push(setTimeout(function () { dialog.playIdx = -1; render(); }, d.lines.length * 2800));
+}
+function dialogNav(d) { dialog.r += d; render(); }
+function dialogMic() {
+  const l = DIALOGUES[dialog.d].lines[dialog.r];
+  micStart(l.vi, function (res) { dialog.results[dialog.r] = res; render(); }, function () {});
+}
+function dialogDone() {
+  const vals = Object.keys(dialog.results).map(function (k) { return dialog.results[k].score; });
+  const avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : 70;
+  complete("dialog", Math.max(2, starsFor(Math.round(avg))));
+  view = { name: "home" }; render();
+}
+
+/* ---------- Thanh dieu ---------- */
+function renderTones() {
+  if (tonesS.practice) return tonePracticeHTML();
+  if (tonesS.sel >= 0) {
+    const t = TONES[tonesS.sel];
+    return topbar("🎵 Sáu thanh điệu") +
+      '<div class="stage">' +
+      '<div class="tone-name" style="color:' + t.color + '">' + t.name + '</div>' +
+      '<div class="tone-syll" onclick="speak(TONES[tonesS.sel].ex)">' + t.ex + '</div>' +
+      '<svg viewBox="0 0 100 40" style="width:100%;height:56px"><path d="' + t.path + '" stroke="' + t.color + '" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' +
+      '<div class="tone-desc">' + t.desc + '</div>' +
+      '<div class="soundrow"><button class="soundbtn" onclick="speak(TONES[tonesS.sel].ex)">🔊 Nghe</button><button class="soundbtn" onclick="speak(TONES[tonesS.sel].ex,0.55)">🐢 Chậm</button></div>' +
+      '</div>' +
+      '<div class="navrow"><button class="btn-ghost" onclick="tonesS.sel=-1;render()">‹ Danh sách</button>' +
+      '<button class="btn-main" onclick="tonePracticeStart()">🎯 Luyện tập</button></div>';
+  }
+  let grid = "";
+  TONES.forEach(function (t, i) {
+    grid += '<div class="tone-card" onclick="tonesS.sel=' + i + ';render()">' +
+      '<div class="ex" style="color:' + t.color + '">' + t.ex + '</div><div class="nm">' + t.name + '</div></div>';
+  });
+  return topbar("🎵 Sáu thanh điệu") +
+    '<div class="tip">👆 Bấm vào từng âm để nghe et xem đường đi của giọng.</div><div style="height:12px"></div>' +
+    '<div class="tone-grid">' + grid + '</div>';
+}
+function tonePracticeStart() {
+  tonesS.practice = { q: 0, score: 0, cur: Math.floor(Math.random() * 6), answered: null };
+  lastAuto = ""; render();
+}
+function tonePracticeHTML() {
+  const p = tonesS.practice;
+  if (p.q >= 6) {
+    const pct = Math.round(100 * p.score / 6), st = starsFor(pct);
+    complete("tones", st);
+    return topbar("🎯 Luyện thanh điệu") +
+      '<div class="stage"><div class="stars-big">' + starsHTML(st) + '</div>' +
+      '<div class="word">Bạn đúng ' + p.score + '/6</div>' +
+      '<div class="tone-desc">' + (pct >= 70 ? "Xuất sắc! Tai của bạn đang tiến bộ!" : "Nghe lại từng âm rồi thử lại nhé!") + '</div></div>' +
+      '<div class="navrow"><button class="btn-ghost" onclick="tonesS.practice=null;render()">‹ Học lại</button>' +
+      '<button class="btn-main" onclick="view={name:\'home\'};render()">🏠 Trang chủ</button></div>';
+  }
+  const t = TONES[p.cur];
+  let opts = "";
+  TONES.forEach(function (x, i) {
+    let cls = "opt";
+    if (p.answered !== null) {
+      if (i === p.cur) cls += " correct";
+      else if (i === p.answered) cls += " wrong";
+    }
+    opts += '<button class="' + cls + '" onclick="toneAnswer(' + i + ')"><span class="opt-word">' + x.name + '</span></button>';
+  });
+  let fb = "";
+  if (p.answered !== null) {
+    fb = p.answered === p.cur
+      ? '<div class="feedback res-ok">Chính xác! 🎉</div>'
+      : '<div class="feedback res-bad">Đúng là: ' + t.name + ' (' + t.ex + ')</div>';
+  } else {
+    fb = '<div class="status">Nghe rồi chọn thanh đúng</div>';
+  }
+  return topbar("🎯 Luyện thanh điệu") +
+    '<div class="stage">' +
+    '<div class="mode-note">Câu ' + (p.q + 1) + ' / 6 • Điểm: ' + p.score + '</div>' +
+    '<div class="tone-syll" onclick="speak(TONES[tonesS.practice.cur].ex,0.8)">🔊 ' + t.ex + '</div>' + fb +
+    '</div>' +
+    '<div class="tone-grid">' + opts + '</div>';
+}
+function toneAnswer(i) {
+  const p = tonesS.practice;
+  if (p.answered !== null) return;
+  p.answered = i;
+  if (i === p.cur) p.score++;
+  render();
+  allTimers.push(setTimeout(function () {
+    p.q++; p.answered = null;
+    p.cur = Math.floor(Math.random() * 6);
+    lastAuto = ""; render();
+  }, 1300));
+}
+
+/* ---------- Noi voi AI ---------- */
+function renderSpeak() {
+  const s = speakS, item = SPEAK_PHRASES[s.idx];
+  let chips = "";
+  SPEAK_PHRASES.forEach(function (_, i) {
+    chips += '<button class="chip-s ' + (i === s.idx ? "active" : "") + '" onclick="speakSelect(' + i + ')">' + (i + 1) + '</button>';
+  });
+  let body = '<div class="stage">' +
+    '<div class="emoji-big">' + item.emoji + '</div>' +
+    '<div class="word">' + esc(item.vi) + '</div>' +
+    '<div class="soundrow"><button class="soundbtn" onclick="speak(SPEAK_PHRASES[speakS.idx].vi)">🔊 Nghe</button><button class="soundbtn" onclick="speak(SPEAK_PHRASES[speakS.idx].vi,0.6)">🐢 Chậm</button></div>' +
+    '</div>';
+  if (SRC) {
+    body += '<div class="mic-wrap"><button class="mic ' + (listening ? "listening" : "") + '" onclick="speakMic()">🎤</button>' +
+      '<div class="status">' + (listening ? "Đang nghe… hãy nói!" : "Bấm micro rồi đọc câu trên") + '</div></div>';
+    if (s.feedback) body += resultHTML(s.feedback);
+  } else {
+    body += '<div class="banner">Trình duyệt này chưa hỗ trợ micro. Hãy bấm nghe rồi tự nói to, sau đó bấm nút dưới.</div>' +
+      '<div class="navrow"><button class="btn-done" onclick="speakSelfOk()">✅ Tôi đã nói rồi</button></div>';
+    if (s.feedback) body += resultHTML(s.feedback);
+  }
+  const allDone = SPEAK_PHRASES.every(function (_, i) { return s.best[i] != null; });
+  body += '<div class="navrow" style="margin-top:12px">' +
+    (s.idx > 0 ? '<button class="btn-ghost" onclick="speakNav(-1)">‹ Trước</button>' : '') +
+    (s.idx < SPEAK_PHRASES.length - 1 ? '<button class="btn-main" onclick="speakNav(1)">Tiếp ›</button>' : '') +
+    '</div>';
+  if (allDone) body += '<button class="complete-btn" onclick="speakDone()">Hoàn thành bài nói ✓</button>';
+  return topbar("🎤 Nói với AI") + '<div class="chips">' + chips + '</div>' + body;
+}
+function resultHTML(res) {
+  let chips = "";
+  res.words.forEach(function (w) {
+    chips += '<span class="wchip ' + (w.ok ? "ok" : "miss") + '">' + esc(w.w) + '</span>';
+  });
+  const cls = res.score >= 90 ? "res-ok" : res.score >= 50 ? "res-mid" : "res-bad";
+  return '<div class="result-box">' +
+    '<div class="result-score ' + cls + '">' + res.score + '%</div>' +
+    (res.said ? '<div class="said">Bạn nói: «' + esc(res.said) + '»</div>' : "") +
+    '<div class="chips-res">' + chips + '</div>' +
+    '<div class="feedback">' + feedbackMsg(res.score) + '</div></div>';
+}
+function speakSelect(i) { speakS.idx = i; speakS.feedback = null; render(); }
+function speakNav(d) { speakS.idx += d; speakS.feedback = null; render(); }
+function speakMic() {
+  const item = SPEAK_PHRASES[speakS.idx];
+  micStart(item.vi, function (res) {
+    speakS.feedback = res;
+    speakS.best[speakS.idx] = Math.max(speakS.best[speakS.idx] || 0, res.score);
+    render();
+  }, function () {});
+}
+function speakSelfOk() {
+  speakS.best[speakS.idx] = Math.max(speakS.best[speakS.idx] || 0, 75);
+  speakS.feedback = {
+    score: 75,
+    words: normViet(SPEAK_PHRASES[speakS.idx]).split(" ").filter(Boolean).map(function (w) { return { w: w, ok: true }; })
+  };
+  render();
+}
+function speakDone() {
+  const vals = SPEAK_PHRASES.map(function (_, i) { return speakS.best[i] || 0; });
+  const avg = Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length);
+  complete("speak", starsFor(avg));
+  view = { name: "home" }; render();
+}
+
+/* ---------- Kiem tra ---------- */
+function buildQuiz() {
+  const qs = [];
+  shuffle(GREETINGS.slice()).slice(0, 3).forEach(function (g) {
+    const opts = shuffle([g, pickOther(GREETINGS, g), pickOther(GREETINGS, g)]);
+    qs.push({
+      type: "listen", audio: g.vi, prompt: "Nghe rồi chọn đúng:",
+      opts: opts.map(function (o) { return { key: o.vi, html: '<div class="opt-emoji">' + o.emoji + '</div>' }; }),
+      correct: opts.findIndex(function (o) { return o.vi === g.vi; })
+    });
+  });
+  const pool = GREETINGS.concat(COLORS);
+  shuffle(pool.slice()).slice(0, 2).forEach(function (it) {
+    const opts = shuffle([it, pickOther(pool, it), pickOther(pool, it), pickOther(pool, it)]);
+    const vis = it.emoji ? '<div class="opt-emoji">' + it.emoji + '</div>' : '<div class="swatch-s" style="background:' + it.hex + '"></div>';
+    qs.push({
+      type: "see", visual: vis, prompt: "Đây là từ nào?",
+      opts: opts.map(function (o) { return { key: o.vi, html: '<span class="opt-word">' + esc(o.vi) + '</span>' }; }),
+      correct: opts.findIndex(function (o) { return o.vi === it.vi; })
+    });
+  });
+  shuffle(NUMBERS.slice()).slice(0, 2).forEach(function (n) {
+    const opts = shuffle([n, pickOther(NUMBERS, n), pickOther(NUMBERS, n), pickOther(NUMBERS, n)]);
+    qs.push({
+      type: "see", visual: '<div class="opt-digit">' + n.n + '</div>', prompt: "Số này đọc là gì?",
+      opts: opts.map(function (o) { return { key: o.vi, html: '<span class="opt-word">' + esc(o.vi) + '</span>' }; }),
+      correct: opts.findIndex(function (o) { return o.vi === n.vi; })
+    });
+  });
+  shuffle(COLORS.slice()).slice(0, 2).forEach(function (c) {
+    const opts = shuffle([c, pickOther(COLORS, c), pickOther(COLORS, c), pickOther(COLORS, c)]);
+    qs.push({
+      type: "see", visual: '<div class="swatch-s" style="background:' + c.hex + '"></div>', prompt: "Đây là màu gì?",
+      opts: opts.map(function (o) { return { key: o.vi, html: '<span class="opt-word">' + esc(o.vi) + '</span>' }; }),
+      correct: opts.findIndex(function (o) { return o.vi === c.vi; })
+    });
+  });
+  const t = TONES[Math.floor(Math.random() * 6)];
+  const topts = shuffle([t, pickOther(TONES, t), pickOther(TONES, t), pickOther(TONES, t)]);
+  qs.push({
+    type: "tone", audio: t.ex, prompt: "Bạn nghe thanh nào?",
+    opts: topts.map(function (o) { return { key: o.name, html: '<span class="opt-word">' + o.name + '</span>' }; }),
+    correct: topts.findIndex(function (o) { return o.name === t.name; })
+  });
+  quiz = { qs: shuffle(qs), idx: 0, score: 0, chosen: -1, done: false };
+}
+function renderQuiz() {
+  if (!quiz) buildQuiz();
+  if (quiz.done) {
+    const pct = Math.round(100 * quiz.score / quiz.qs.length), st = starsFor(pct);
+    return topbar("🏁 Kiểm tra") +
+      '<div class="stage"><div class="stars-big">' + starsHTML(st) + '</div>' +
+      '<div class="word">Kết quả: ' + quiz.score + '/' + quiz.qs.length + '</div>' +
+      '<div class="tone-desc">' + (pct >= 70 ? "Xuất sắc! Bạn đã hoàn thành bài Starter! 🎉" : "Ôn lại bài rồi thử lại nhé! 💪") + '</div></div>' +
+      '<div class="navrow"><button class="btn-ghost" onclick="quizRestart()">🔄 Làm lại</button>' +
+      '<button class="btn-main" onclick="view={name:\'home\'};render()">🏠 Trang chủ</button></div>';
+  }
+  const q = quiz.qs[quiz.idx];
+  let opts = "";
+  q.opts.forEach(function (o, i) {
+    let cls = "opt";
+    if (quiz.chosen >= 0) {
+      if (i === q.correct) cls += " correct";
+      else if (i === quiz.chosen) cls += " wrong";
+    }
+    opts += '<button class="' + cls + '" onclick="quizAnswer(' + i + ')">' + o.html + '</button>';
+  });
+  const vis = q.visual ? '<div style="margin:8px 0">' + q.visual + '</div>' : '<div class="status" onclick="speak(quiz.qs[quiz.idx].audio,0.8)">🔊 Bấm để nghe lại</div>';
+  return topbar("🏁 Kiểm tra") +
+    '<div class="mode-note">Câu ' + (quiz.idx + 1) + ' / ' + quiz.qs.length + ' • Điểm: ' + quiz.score + '</div>' +
+    '<div class="stage"><div class="qprompt">' + q.prompt + '</div>' + vis + '</div>' +
+    '<div class="tone-grid">' + opts + '</div>';
+}
+function quizAnswer(i) {
+  if (quiz.chosen >= 0) return;
+  quiz.chosen = i;
+  if (i === quiz.qs[quiz.idx].correct) quiz.score++;
+  render();
+  allTimers.push(setTimeout(function () {
+    quiz.chosen = -1;
+    quiz.idx++;
+    if (quiz.idx >= quiz.qs.length) {
+      quiz.done = true;
+      complete("quiz", starsFor(Math.round(100 * quiz.score / quiz.qs.length)));
+    }
+    lastAuto = ""; render();
+  }, 1100));
+}
+function quizRestart() { quiz = null; render(); }
+
+/* ---------- Tien do ---------- */
+function renderProgress() {
+  const total = totalStars(), pct = Math.round(100 * total / (LESSONS.length * 3));
+  let rows = "";
+  LESSONS.forEach(function (l) {
+    rows += '<div style="display:flex;align-items:center;gap:12px;padding:9px 0">' +
+      '<div style="font-size:24px">' + l.icon + '</div>' +
+      '<div style="flex:1;font-size:15px;font-weight:600">' + l.title + '</div>' +
+      '<div>' + starsHTML(progress[l.id] || 0) + '</div></div>';
+  });
+  return topbar("🏆 Tiến độ") +
+    '<div class="card" style="text-align:center">' +
+    '<div style="display:flex;justify-content:center;color:#dc2626">' + ringDark(pct) + '</div>' +
+    '<div style="font-size:30px;font-weight:800;margin-top:-52px;padding-bottom:34px">' + pct + '%</div>' +
+    '<div style="font-size:14px;color:#6b7280"><b>' + total + ' / ' + (LESSONS.length * 3) + '</b> ⭐ • Bài Starter: Xin chào!</div>' +
+    '</div><div class="card">' + rows + '</div>' +
+    '<div class="tip">🌱 Mẹo: học 10 phút mỗi ngày là đủ. Ôn lại bài cũ giúp nhớ lâu hơn!</div>' +
+    '<div class="footer-note">APP v' + APP_VERSION + ' • Tiến độ lưu trên máy này</div>';
+}
+
+/* ---------- Communs ---------- */
+function topbar(title) {
+  return '<div class="topbar"><button class="backbtn" onclick="goHome()">←</button><h2>' + title + '</h2></div>';
+}
+function renderNav() {
+  const inHome = ["home", "flash", "dialog", "tones", "quiz"].indexOf(view.name) >= 0;
+  return '<div class="nav">' +
+    '<button class="' + (inHome ? "active" : "") + '" onclick="goHome()"><span class="ni">📚</span>Bài học</button>' +
+    '<button class="' + (view.name === "speak" ? "active" : "") + '" onclick="openLesson(\'speak\')"><span class="ni">🎤</span>Nói</button>' +
+    '<button class="' + (view.name === "progress" ? "active" : "") + '" onclick="view={name:\'progress\'};render()"><span class="ni">🏆</span>Tiến độ</button>' +
+    '</div>';
+}
+function goHome() { view = { name: "home" }; render(); }
+function openLesson(id) {
+  lastAuto = "";
+  if (id === "greet" || id === "numbers" || id === "colors") { flash = { id: id, idx: 0 }; view = { name: "flash" }; }
+  else if (id === "dialog") { dialog = { d: 0, mode: "listen", r: 0, results: {}, playIdx: -1 }; view = { name: "dialog" }; }
+  else if (id === "tones") { tonesS = { sel: -1, practice: null }; view = { name: "tones" }; }
+  else if (id === "speak") { speakS = { idx: 0, best: {}, feedback: null }; view = { name: "speak" }; }
+  else if (id === "quiz") { quiz = null; view = { name: "quiz" }; }
+  render();
+}
+
+/* ================= MANIFEST PWA ================= */
+(function () {
+  try {
+    const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#dc2626"/><text x="256" y="360" font-size="260" text-anchor="middle" fill="#FFCD00">★</text></svg>';
+    const m = {
+      name: "Tiếng Việt của tôi", short_name: "Tiếng Việt", start_url: "./", scope: "./", display: "standalone",
+      background_color: "#fff7ed", theme_color: "#dc2626",
+      icons: [{ src: "data:image/svg+xml;utf8," + encodeURIComponent(icon), sizes: "512x512", type: "image/svg+xml", purpose: "any" }]
+    };
+    const l = document.createElement("link");
+    l.rel = "manifest";
+    l.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m));
+    document.head.appendChild(l);
+  } catch (e) {}
+})();
+
+/* ================= INIT ================= */
+render();
 </script>
 </body>
 </html>
